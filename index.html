@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LugaAI — Your AI Stylist</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --black: #0a0a0a;
+    --white: #fafaf8;
+    --cream: #f5f2eb;
+    --accent: #c8a876;
+    --accent-dark: #9a7d50;
+    --muted: #6b6b6b;
+    --border: rgba(0,0,0,0.08);
+    --card-bg: #ffffff;
+    --surface: #f9f7f3;
+    --red: #e05252;
+    --green: #3d9e6e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--white);
+    color: var(--black);
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2rem;
+    background: rgba(250,250,248,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.4rem;
+    letter-spacing: -0.02em;
+  }
+  .logo span { color: var(--accent); }
+
+  nav ul { display: flex; gap: 2rem; list-style: none; }
+  nav ul li a {
+    font-size: 0.85rem; font-weight: 500;
+    color: var(--muted); text-decoration: none;
+    transition: color .2s;
+  }
+  nav ul li a:hover { color: var(--black); }
+  nav ul li a.active { color: var(--black); }
+
+  .nav-cta {
+    background: var(--black); color: var(--white) !important;
+    padding: 0.5rem 1.2rem; border-radius: 100px;
+    font-size: 0.8rem !important; font-weight: 600 !important;
+  }
+  .nav-cta:hover { background: var(--accent-dark); color: var(--white) !important; }
+
+  /* PAGES */
+  .page { display: none; padding-top: 64px; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* HERO */
+  .hero {
+    min-height: calc(100vh - 64px);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 3rem 2rem;
+    background: linear-gradient(160deg, var(--white) 0%, var(--cream) 100%);
+    position: relative; overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute; top: -20%; right: -10%;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(200,168,118,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--cream); border: 1px solid rgba(200,168,118,0.3);
+    padding: 0.35rem 1rem; border-radius: 100px;
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--accent-dark);
+    margin-bottom: 2rem;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 800; line-height: 1.05;
+    letter-spacing: -0.03em;
+    max-width: 800px;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .hero p {
+    font-size: 1.1rem; color: var(--muted);
+    max-width: 500px; line-height: 1.7;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+
+  .btn-primary {
+    background: var(--black); color: var(--white);
+    padding: 0.85rem 2rem; border-radius: 100px;
+    font-size: 0.9rem; font-weight: 600;
+    border: none; cursor: pointer;
+    transition: all .2s; text-decoration: none;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--accent-dark); transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: transparent; color: var(--black);
+    padding: 0.85rem 2rem; border-radius: 100px;
+    font-size: 0.9rem; font-weight: 500;
+    border: 1.5px solid var(--black); cursor: pointer;
+    transition: all .2s; text-decoration: none;
+    display: inline-block;
+  }
+  .btn-secondary:hover { background: var(--black); color: var(--white); }
+
+  .hero-stats {
+    display: flex; gap: 3rem; margin-top: 4rem;
+    padding-top: 2rem; border-top: 1px solid var(--border);
+  }
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem; font-weight: 800;
+    color: var(--accent);
+  }
+  .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+
+  /* WARDROBE PAGE */
+  .page-header {
+    padding: 2.5rem 2rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--white);
+  }
+  .page-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem; font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .page-header p { color: var(--muted); font-size: 0.9rem; margin-top: 0.3rem; }
+
+  .wardrobe-grid {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: calc(100vh - 130px);
+  }
+
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 1.5rem;
+    background: var(--surface);
+  }
+
+  .sidebar h3 {
+    font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 1rem;
+  }
+
+  .profile-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .profile-field { margin-bottom: 0.8rem; }
+  .profile-field label {
+    display: block; font-size: 0.75rem;
+    font-weight: 600; color: var(--muted);
+    margin-bottom: 0.3rem;
+  }
+  .profile-field input, .profile-field select {
+    width: 100%; padding: 0.5rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 8px; font-size: 0.85rem;
+    background: var(--white); color: var(--black);
+    font-family: 'Inter', sans-serif;
+    transition: border-color .2s;
+  }
+  .profile-field input:focus, .profile-field select:focus {
+    outline: none; border-color: var(--accent);
+  }
+
+  .save-profile-btn {
+    width: 100%; padding: 0.6rem;
+    background: var(--black); color: var(--white);
+    border: none; border-radius: 8px;
+    font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; transition: background .2s;
+  }
+  .save-profile-btn:hover { background: var(--accent-dark); }
+
+  .category-filter {
+    display: flex; flex-direction: column; gap: 0.3rem;
+    margin-bottom: 1.5rem;
+  }
+  .cat-btn {
+    padding: 0.5rem 0.8rem;
+    background: transparent; border: 1px solid var(--border);
+    border-radius: 8px; font-size: 0.8rem; font-weight: 500;
+    cursor: pointer; text-align: left;
+    transition: all .15s; color: var(--black);
+  }
+  .cat-btn:hover, .cat-btn.active {
+    background: var(--black); color: var(--white); border-color: var(--black);
+  }
+
+  .content-area { padding: 1.5rem; }
+
+  .add-item-card {
+    border: 2px dashed var(--border);
+    border-radius: 16px; padding: 2rem;
+    text-align: center; margin-bottom: 1.5rem;
+    background: var(--surface); cursor: pointer;
+    transition: all .2s;
+  }
+  .add-item-card:hover {
+    border-color: var(--accent); background: rgba(200,168,118,0.05);
+  }
+
+  .add-icon {
+    width: 48px; height: 48px;
+    background: var(--black); color: var(--white);
+    border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 1.5rem;
+    margin: 0 auto 0.8rem;
+  }
+
+  .add-item-card h4 {
+    font-size: 0.9rem; font-weight: 600; margin-bottom: 0.3rem;
+  }
+  .add-item-card p { font-size: 0.8rem; color: var(--muted); }
+
+  /* ADD FORM */
+  .add-form {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.5rem;
+    margin-bottom: 1.5rem; display: none;
+  }
+  .add-form.open { display: block; }
+  .add-form h4 { font-size: 1rem; font-weight: 700; margin-bottom: 1rem; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .form-field label {
+    display: block; font-size: 0.75rem; font-weight: 600;
+    color: var(--muted); margin-bottom: 0.3rem;
+  }
+  .form-field input, .form-field select, .form-field textarea {
+    width: 100%; padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border); border-radius: 8px;
+    font-size: 0.85rem; background: var(--white);
+    color: var(--black); font-family: 'Inter', sans-serif;
+    transition: border-color .2s;
+  }
+  .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+    outline: none; border-color: var(--accent);
+  }
+
+  .color-picker-row {
+    display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.3rem;
+  }
+  .color-dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    cursor: pointer; border: 2px solid transparent;
+    transition: transform .15s;
+  }
+  .color-dot:hover { transform: scale(1.15); }
+  .color-dot.selected { border-color: var(--black); }
+
+  .form-actions { display: flex; gap: 0.8rem; margin-top: 1rem; }
+  .btn-add {
+    padding: 0.6rem 1.5rem;
+    background: var(--black); color: var(--white);
+    border: none; border-radius: 8px;
+    font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    transition: background .2s;
+  }
+  .btn-add:hover { background: var(--accent-dark); }
+  .btn-cancel {
+    padding: 0.6rem 1.2rem;
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 8px;
+    font-size: 0.85rem; cursor: pointer;
+  }
+
+  /* CLOTHES GRID */
+  .clothes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1rem;
+  }
+
+  .cloth-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+    cursor: pointer; transition: all .2s;
+    position: relative;
+  }
+  .cloth-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+
+  .cloth-img {
+    height: 160px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; position: relative;
+  }
+
+  .cloth-delete {
+    position: absolute; top: 6px; right: 6px;
+    width: 24px; height: 24px;
+    background: rgba(0,0,0,0.5); color: white;
+    border: none; border-radius: 50%;
+    font-size: 0.7rem; cursor: pointer;
+    display: none; align-items: center; justify-content: center;
+  }
+  .cloth-card:hover .cloth-delete { display: flex; }
+
+  .cloth-info { padding: 0.8rem; }
+  .cloth-name { font-size: 0.85rem; font-weight: 600; }
+  .cloth-meta { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+  .cloth-color-dot {
+    display: inline-block; width: 10px; height: 10px;
+    border-radius: 50%; margin-right: 4px; vertical-align: middle;
+  }
+
+  .empty-wardrobe {
+    grid-column: 1/-1;
+    text-align: center; padding: 4rem 2rem;
+    color: var(--muted);
+  }
+  .empty-wardrobe .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .empty-wardrobe h4 { font-size: 1rem; font-weight: 600; color: var(--black); margin-bottom: 0.5rem; }
+
+  /* AI STYLIST PAGE */
+  .stylist-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    min-height: calc(100vh - 130px);
+  }
+
+  .stylist-left {
+    padding: 2rem;
+    border-right: 1px solid var(--border);
+  }
+
+  .stylist-right {
+    padding: 2rem;
+    background: var(--surface);
+  }
+
+  .occasion-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem; margin-bottom: 1.5rem;
+  }
+  .occasion-btn {
+    padding: 0.7rem 0.4rem;
+    background: var(--card-bg); border: 1.5px solid var(--border);
+    border-radius: 10px; font-size: 0.8rem; font-weight: 500;
+    cursor: pointer; text-align: center;
+    transition: all .15s; color: var(--black);
+  }
+  .occasion-btn .occ-icon { font-size: 1.3rem; display: block; margin-bottom: 0.2rem; }
+  .occasion-btn:hover, .occasion-btn.active {
+    border-color: var(--accent); background: rgba(200,168,118,0.1);
+    color: var(--accent-dark);
+  }
+
+  .weather-row {
+    display: flex; gap: 0.6rem; margin-bottom: 1.5rem;
+  }
+  .weather-btn {
+    flex: 1; padding: 0.5rem;
+    background: var(--card-bg); border: 1.5px solid var(--border);
+    border-radius: 8px; font-size: 0.8rem; font-weight: 500;
+    cursor: pointer; text-align: center; transition: all .15s;
+    color: var(--black);
+  }
+  .weather-btn:hover, .weather-btn.active {
+    border-color: var(--accent); background: rgba(200,168,118,0.1);
+  }
+
+  .style-pref { margin-bottom: 1.5rem; }
+  .style-pref label {
+    display: block; font-size: 0.75rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); margin-bottom: 0.6rem;
+  }
+
+  .generate-btn {
+    width: 100%; padding: 1rem;
+    background: var(--black); color: var(--white);
+    border: none; border-radius: 12px;
+    font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: all .2s;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: -0.01em;
+  }
+  .generate-btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
+  .generate-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+
+  /* OUTFIT RESULT */
+  .outfit-result { display: none; }
+  .outfit-result.show { display: block; }
+
+  .loading-state {
+    text-align: center; padding: 3rem 1rem; display: none;
+  }
+  .loading-state.show { display: block; }
+
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-state p {
+    color: var(--muted); font-size: 0.9rem;
+    font-style: italic;
+  }
+
+  .outfit-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .outfit-card h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem; font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .outfit-items {
+    display: flex; flex-wrap: wrap; gap: 0.5rem;
+    margin: 1rem 0;
+  }
+  .outfit-item-tag {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0.4rem 0.8rem; border-radius: 100px;
+    font-size: 0.8rem; font-weight: 500;
+  }
+
+  .outfit-advice {
+    font-size: 0.85rem; color: var(--muted);
+    line-height: 1.7; padding-top: 0.8rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .score-row {
+    display: flex; gap: 1rem; margin-top: 1rem;
+  }
+  .score-chip {
+    display: flex; align-items: center; gap: 0.4rem;
+    font-size: 0.8rem; font-weight: 600;
+    padding: 0.3rem 0.8rem; border-radius: 100px;
+  }
+  .score-chip.good { background: rgba(61,158,110,0.1); color: var(--green); }
+  .score-chip.warn { background: rgba(200,168,118,0.15); color: var(--accent-dark); }
+
+  .section-label {
+    font-size: 0.7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--muted); margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .section-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* SHOP PAGE */
+  .shop-header {
+    background: var(--black); color: var(--white);
+    padding: 3rem 2rem; text-align: center;
+  }
+  .shop-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem; font-weight: 800;
+    margin-bottom: 0.5rem;
+  }
+  .shop-header p { color: rgba(255,255,255,0.6); font-size: 0.9rem; }
+
+  .shop-filters {
+    display: flex; gap: 0.5rem; padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .filter-pill {
+    padding: 0.4rem 1rem;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 100px; font-size: 0.8rem; font-weight: 500;
+    cursor: pointer; white-space: nowrap; transition: all .15s;
+    color: var(--black);
+  }
+  .filter-pill:hover, .filter-pill.active {
+    background: var(--black); color: var(--white); border-color: var(--black);
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.5rem; padding: 2rem;
+  }
+
+  .product-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden;
+    transition: all .2s; cursor: pointer;
+  }
+  .product-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.1); }
+
+  .product-img {
+    height: 220px; background: var(--cream);
+    display: flex; align-items: center;
+    justify-content: center; font-size: 4rem;
+    position: relative;
+  }
+
+  .product-badge {
+    position: absolute; top: 10px; left: 10px;
+    background: var(--accent); color: white;
+    padding: 0.2rem 0.6rem; border-radius: 100px;
+    font-size: 0.7rem; font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .ai-badge {
+    position: absolute; top: 10px; right: 10px;
+    background: var(--black); color: white;
+    padding: 0.2rem 0.6rem; border-radius: 100px;
+    font-size: 0.65rem; font-weight: 700;
+  }
+
+  .product-info { padding: 1rem; }
+  .product-name { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.2rem; }
+  .product-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.8rem; }
+  .product-price {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 700;
+  }
+  .product-price .original {
+    font-size: 0.8rem; color: var(--muted);
+    text-decoration: line-through; margin-right: 0.4rem;
+    font-family: 'Inter', sans-serif; font-weight: 400;
+  }
+
+  .add-to-cart {
+    width: 100%; margin-top: 0.8rem;
+    padding: 0.6rem;
+    background: var(--black); color: var(--white);
+    border: none; border-radius: 8px;
+    font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; transition: background .2s;
+  }
+  .add-to-cart:hover { background: var(--accent-dark); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 2rem; right: 2rem;
+    background: var(--black); color: var(--white);
+    padding: 0.8rem 1.5rem; border-radius: 12px;
+    font-size: 0.85rem; font-weight: 500;
+    transform: translateY(100px); opacity: 0;
+    transition: all .3s; z-index: 1000;
+    max-width: 300px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .wardrobe-grid, .stylist-layout { grid-template-columns: 1fr; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    nav ul { display: none; }
+    .hero h1 { font-size: 2.2rem; }
+    .hero-stats { gap: 1.5rem; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+
+  .no-results {
+    text-align: center; padding: 3rem;
+    color: var(--muted); grid-column: 1/-1;
+  }
+
+  .tag-new {
+    display: inline-block;
+    background: rgba(61,158,110,0.1); color: var(--green);
+    font-size: 0.65rem; font-weight: 700;
+    padding: 0.15rem 0.5rem; border-radius: 4px;
+    margin-left: 0.4rem; vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Luga<span>AI</span></div>
+  <ul>
+    <li><a href="#" onclick="showPage('home')" class="active" id="nav-home">Home</a></li>
+    <li><a href="#" onclick="showPage('wardrobe')" id="nav-wardrobe">My Wardrobe</a></li>
+    <li><a href="#" onclick="showPage('stylist')" id="nav-stylist">AI Stylist</a></li>
+    <li><a href="#" onclick="showPage('shop')" id="nav-shop">Shop <span class="tag-new">New</span></a></li>
+    <li><a href="#" onclick="showPage('shop')" class="nav-cta">Browse Brand</a></li>
+  </ul>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-eyebrow">✦ AI Personal Stylist · Made for Nepal</div>
+    <h1>Dress better.<br><em>Every single day.</em></h1>
+    <p>Upload your wardrobe. Tell us your occasion. LugaAI builds your perfect outfit — and finds pieces from our brand that complete the look.</p>
+    <div class="hero-actions">
+      <a href="#" class="btn-primary" onclick="showPage('wardrobe')">Build My Wardrobe</a>
+      <a href="#" class="btn-secondary" onclick="showPage('stylist')">Get Styled Now</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num" id="stat-items">0</div>
+        <div class="stat-label">Items in wardrobes</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Outfit combinations</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">AI</div>
+        <div class="stat-label">Powered styling</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- WARDROBE PAGE -->
+<div id="page-wardrobe" class="page">
+  <div class="page-header">
+    <h2>My Wardrobe</h2>
+    <p>Add your clothes. The more you add, the smarter your AI stylist gets.</p>
+  </div>
+  <div class="wardrobe-grid">
+    <div class="sidebar">
+      <h3>My Profile</h3>
+      <div class="profile-card">
+        <div class="profile-field">
+          <label>Height (cm)</label>
+          <input type="number" id="p-height" placeholder="e.g. 170" />
+        </div>
+        <div class="profile-field">
+          <label>Weight (kg)</label>
+          <input type="number" id="p-weight" placeholder="e.g. 65" />
+        </div>
+        <div class="profile-field">
+          <label>Body Type</label>
+          <select id="p-body">
+            <option value="">Select...</option>
+            <option>Slim / Ectomorph</option>
+            <option>Athletic / Mesomorph</option>
+            <option>Broad / Endomorph</option>
+            <option>Pear shape</option>
+            <option>Rectangle</option>
+          </select>
+        </div>
+        <div class="profile-field">
+          <label>Shirt Size</label>
+          <select id="p-shirt">
+            <option value="">Select...</option>
+            <option>XS</option><option>S</option><option>M</option>
+            <option>L</option><option>XL</option><option>XXL</option>
+          </select>
+        </div>
+        <div class="profile-field">
+          <label>Trouser Size</label>
+          <input type="text" id="p-trouser" placeholder="e.g. 32x30" />
+        </div>
+        <button class="save-profile-btn" onclick="saveProfile()">Save Profile</button>
+      </div>
+
+      <h3>Filter by Category</h3>
+      <div class="category-filter" id="cat-filter">
+        <button class="cat-btn active" onclick="filterClothes('all', this)">All Items</button>
+        <button class="cat-btn" onclick="filterClothes('tops', this)">👕 Tops</button>
+        <button class="cat-btn" onclick="filterClothes('bottoms', this)">👖 Bottoms</button>
+        <button class="cat-btn" onclick="filterClothes('outerwear', this)">🧥 Outerwear</button>
+        <button class="cat-btn" onclick="filterClothes('shoes', this)">👟 Shoes</button>
+        <button class="cat-btn" onclick="filterClothes('accessories', this)">⌚ Accessories</button>
+        <button class="cat-btn" onclick="filterClothes('traditional', this)">🎽 Traditional</button>
+      </div>
+    </div>
+
+    <div class="content-area">
+      <!-- Add button -->
+      <div class="add-item-card" onclick="toggleAddForm()">
+        <div class="add-icon">+</div>
+        <h4>Add Clothing Item</h4>
+        <p>Photo, category, color — done in 30 seconds</p>
+      </div>
+
+      <!-- Add form -->
+      <div class="add-form" id="add-form">
+        <h4>Add New Item</h4>
+        <div class="form-row">
+          <div class="form-field">
+            <label>Item Name</label>
+            <input type="text" id="f-name" placeholder="e.g. White Oxford Shirt" />
+          </div>
+          <div class="form-field">
+            <label>Category</label>
+            <select id="f-cat">
+              <option value="tops">Tops</option>
+              <option value="bottoms">Bottoms</option>
+              <option value="outerwear">Outerwear</option>
+              <option value="shoes">Shoes</option>
+              <option value="accessories">Accessories</option>
+              <option value="traditional">Traditional</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label>Occasion</label>
+            <select id="f-occ">
+              <option>Casual</option>
+              <option>Office/Formal</option>
+              <option>Wedding/Party</option>
+              <option>Sports/Gym</option>
+              <option>Date Night</option>
+              <option>Everyday</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Season</label>
+            <select id="f-season">
+              <option>All Season</option>
+              <option>Summer</option>
+              <option>Winter</option>
+              <option>Monsoon</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-field" style="margin-bottom:1rem">
+          <label>Color</label>
+          <div class="color-picker-row" id="color-picker">
+            <div class="color-dot selected" style="background:#1a1a1a" data-color="#1a1a1a" data-name="Black" onclick="selectColor(this)"></div>
+            <div class="color-dot" style="background:#ffffff;border:1px solid #ddd" data-color="#ffffff" data-name="White" onclick="selectColor(this)"></div>
+            <div class="color-dot" style="background:#2c5f8a" data-color="#2c5f8a" data-name="Navy Blue" onclick="selectColor(this)"></div>
+            <div class="color-dot" style="background:#8b3a3a" data-color="#8b3a3a" data-name="Maroon" onclick="selectColor(this)"></div>
+            <div class="color-dot" style="background:#4a7c59" data-color="#4a7c59" data-name="Green" onclick="selectColor(this)"></div>
+            <div class="color-dot" style="background:#c8a876" data-color="#c8a876" data-name="Beige" onclick="selectColor(this)"></div>
+            <div class="color-dot" style="background:#6b5b8c" data-color="#6b5b8c" data-name="Purple" onclick="selectColor(this)"></div>
+            <div class="color-dot" style="background:#d4763a" data-color="#d4763a" data-name="Orange" onclick="selectColor(this)"></div>
+            <div class="color-dot" style="background:#888" data-color="#888" data-name="Grey" onclick="selectColor(this)"></div>
+            <div class="color-dot" style="background:#c45c5c" data-color="#c45c5c" data-name="Red" onclick="selectColor(this)"></div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-add" onclick="addClothingItem()">Add to Wardrobe</button>
+          <button class="btn-cancel" onclick="toggleAddForm()">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Clothes grid -->
+      <div class="clothes-grid" id="clothes-grid">
+        <div class="empty-wardrobe">
+          <div class="empty-icon">👔</div>
+          <h4>Wardrobe is empty</h4>
+          <p>Add your first item above to get started</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AI STYLIST PAGE -->
+<div id="page-stylist" class="page">
+  <div class="page-header">
+    <h2>AI Stylist</h2>
+    <p>Tell us your occasion and mood. We'll build your perfect outfit.</p>
+  </div>
+  <div class="stylist-layout">
+    <div class="stylist-left">
+      <div class="style-pref">
+        <label>What's the occasion?</label>
+        <div class="occasion-grid">
+          <button class="occasion-btn active" onclick="selectOccasion(this, 'Casual day out')">
+            <span class="occ-icon">☕</span>Casual
+          </button>
+          <button class="occasion-btn" onclick="selectOccasion(this, 'Office or formal meeting')">
+            <span class="occ-icon">💼</span>Office
+          </button>
+          <button class="occasion-btn" onclick="selectOccasion(this, 'Wedding or party')">
+            <span class="occ-icon">🎉</span>Wedding
+          </button>
+          <button class="occasion-btn" onclick="selectOccasion(this, 'Date night')">
+            <span class="occ-icon">🌙</span>Date
+          </button>
+          <button class="occasion-btn" onclick="selectOccasion(this, 'Gym or sports')">
+            <span class="occ-icon">🏃</span>Sports
+          </button>
+          <button class="occasion-btn" onclick="selectOccasion(this, 'Festival or cultural event')">
+            <span class="occ-icon">🪔</span>Festival
+          </button>
+        </div>
+      </div>
+
+      <div class="style-pref">
+        <label>Today's weather in Kathmandu?</label>
+        <div class="weather-row">
+          <button class="weather-btn active" onclick="selectWeather(this, 'hot and sunny')">☀️ Hot</button>
+          <button class="weather-btn" onclick="selectWeather(this, 'mild and pleasant')">🌤️ Mild</button>
+          <button class="weather-btn" onclick="selectWeather(this, 'cold')">🧥 Cold</button>
+          <button class="weather-btn" onclick="selectWeather(this, 'rainy monsoon')">🌧️ Rain</button>
+        </div>
+      </div>
+
+      <div class="style-pref">
+        <label>Style preference</label>
+        <select id="style-pref" style="width:100%;padding:.6rem .8rem;border:1px solid var(--border);border-radius:8px;font-size:.85rem;background:var(--white);color:var(--black);font-family:'Inter',sans-serif;">
+          <option>Minimal & clean</option>
+          <option>Bold & expressive</option>
+          <option>Traditional Nepali</option>
+          <option>Smart casual</option>
+          <option>Streetwear</option>
+        </select>
+      </div>
+
+      <div class="style-pref">
+        <label>Any specific vibe? (optional)</label>
+        <input type="text" id="vibe-input" placeholder="e.g. I have an interview at 2PM..." style="width:100%;padding:.6rem .8rem;border:1px solid var(--border);border-radius:8px;font-size:.85rem;background:var(--white);color:var(--black);font-family:'Inter',sans-serif;" />
+      </div>
+
+      <button class="generate-btn" onclick="generateOutfit()" id="gen-btn">
+        ✦ Generate My Outfit
+      </button>
+
+      <p style="font-size:0.75rem;color:var(--muted);text-align:center;margin-top:.8rem;">
+        Add clothes to your wardrobe first for best results
+      </p>
+    </div>
+
+    <div class="stylist-right">
+      <!-- Empty state -->
+      <div id="stylist-empty" style="text-align:center;padding:4rem 1rem;color:var(--muted);">
+        <div style="font-size:3rem;margin-bottom:1rem;">✨</div>
+        <h4 style="font-size:1rem;font-weight:600;color:var(--black);margin-bottom:.5rem;">Your outfit will appear here</h4>
+        <p style="font-size:.85rem;">Choose your occasion and hit Generate</p>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading-state" id="loading-state">
+        <div class="spinner"></div>
+        <p>Analyzing your wardrobe...<br>Building perfect outfit...</p>
+      </div>
+
+      <!-- Result -->
+      <div class="outfit-result" id="outfit-result">
+        <div class="section-label">AI Recommendation</div>
+
+        <div class="outfit-card" id="outfit-card">
+          <!-- filled by JS -->
+        </div>
+
+        <div class="section-label" style="margin-top:1.5rem;">Complete the look from our brand</div>
+
+        <div id="brand-suggestions">
+          <!-- filled by JS -->
+        </div>
+
+        <button class="generate-btn" style="margin-top:1rem;background:transparent;color:var(--black);border:1.5px solid var(--black);" onclick="generateOutfit()">
+          ↻ Regenerate
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SHOP PAGE -->
+<div id="page-shop" class="page">
+  <div class="shop-header">
+    <h2>LugaAI Brand</h2>
+    <p>Curated pieces that work with any wardrobe. Designed in Nepal.</p>
+  </div>
+  <div class="shop-filters">
+    <button class="filter-pill active" onclick="filterShop('all',this)">All</button>
+    <button class="filter-pill" onclick="filterShop('tops',this)">Tops</button>
+    <button class="filter-pill" onclick="filterShop('bottoms',this)">Bottoms</button>
+    <button class="filter-pill" onclick="filterShop('outerwear',this)">Outerwear</button>
+    <button class="filter-pill" onclick="filterShop('accessories',this)">Accessories</button>
+    <button class="filter-pill ai-recommended" onclick="filterShop('ai',this)">✦ AI Picks for You</button>
+  </div>
+  <div class="products-grid" id="products-grid">
+    <!-- filled by JS -->
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ───
+let wardrobe = JSON.parse(localStorage.getItem('lugaai-wardrobe') || '[]');
+let profile = JSON.parse(localStorage.getItem('lugaai-profile') || '{}');
+let selectedColor = { hex: '#1a1a1a', name: 'Black' };
+let currentOccasion = 'Casual day out';
+let currentWeather = 'hot and sunny';
+let currentFilter = 'all';
+let shopFilter = 'all';
+
+// Emoji map for categories
+const catEmoji = {
+  tops:'👕', bottoms:'👖', outerwear:'🧥',
+  shoes:'👟', accessories:'⌚', traditional:'🎽'
+};
+
+// ─── PRODUCTS (brand store) ───
+const products = [
+  { id:1, name:'Essential White Tee', sub:'100% cotton, slim fit', price:1299, original:1799, emoji:'👕', cat:'tops', badge:'Bestseller', aiPick:true },
+  { id:2, name:'Slim Chino Trouser', sub:'4-way stretch, everyday', price:2499, original:3200, emoji:'👖', cat:'bottoms', badge:'New', aiPick:true },
+  { id:3, name:'Monsoon Jacket', sub:'Lightweight, water resistant', price:3999, original:4999, emoji:'🧥', cat:'outerwear', badge:'', aiPick:false },
+  { id:4, name:'Classic Oxford Shirt', sub:'Formal + casual versatile', price:1899, original:2400, emoji:'👔', cat:'tops', badge:'', aiPick:true },
+  { id:5, name:'Cargo Shorts', sub:'6-pocket, breathable', price:1599, original:1999, emoji:'🩳', cat:'bottoms', badge:'Summer', aiPick:false },
+  { id:6, name:'Minimal Watch Strap', sub:'Leather, fits 18-22mm', price:899, original:1200, emoji:'⌚', cat:'accessories', badge:'', aiPick:false },
+  { id:7, name:'Linen Kurta', sub:'Festival ready, breathable', price:2199, original:2800, emoji:'🎽', cat:'tops', badge:'Festival', aiPick:false },
+  { id:8, name:'Black Joggers', sub:'Premium cotton blend', price:1799, original:2200, emoji:'🩲', cat:'bottoms', badge:'', aiPick:true },
+];
+
+// ─── NAV ───
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav ul li a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.getElementById('nav-'+page).classList.add('active');
+  if (page === 'wardrobe') renderWardrobe();
+  if (page === 'shop') renderShop();
+  if (page === 'home') updateStats();
+}
+
+// ─── PROFILE ───
+function saveProfile() {
+  profile = {
+    height: document.getElementById('p-height').value,
+    weight: document.getElementById('p-weight').value,
+    body: document.getElementById('p-body').value,
+    shirt: document.getElementById('p-shirt').value,
+    trouser: document.getElementById('p-trouser').value,
+  };
+  localStorage.setItem('lugaai-profile', JSON.stringify(profile));
+  showToast('Profile saved ✓');
+}
+
+function loadProfile() {
+  if (profile.height) document.getElementById('p-height').value = profile.height;
+  if (profile.weight) document.getElementById('p-weight').value = profile.weight;
+  if (profile.body) document.getElementById('p-body').value = profile.body;
+  if (profile.shirt) document.getElementById('p-shirt').value = profile.shirt;
+  if (profile.trouser) document.getElementById('p-trouser').value = profile.trouser;
+}
+
+// ─── WARDROBE ───
+function toggleAddForm() {
+  const form = document.getElementById('add-form');
+  form.classList.toggle('open');
+}
+
+function selectColor(el) {
+  document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedColor = { hex: el.dataset.color, name: el.dataset.name };
+}
+
+function addClothingItem() {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) { showToast('Add item name first'); return; }
+  const item = {
+    id: Date.now(),
+    name,
+    category: document.getElementById('f-cat').value,
+    occasion: document.getElementById('f-occ').value,
+    season: document.getElementById('f-season').value,
+    color: selectedColor,
+  };
+  wardrobe.push(item);
+  localStorage.setItem('lugaai-wardrobe', JSON.stringify(wardrobe));
+  document.getElementById('f-name').value = '';
+  toggleAddForm();
+  renderWardrobe();
+  updateStats();
+  showToast('Added to wardrobe ✓');
+}
+
+function filterClothes(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderWardrobe();
+}
+
+function renderWardrobe() {
+  const grid = document.getElementById('clothes-grid');
+  const items = currentFilter === 'all'
+    ? wardrobe
+    : wardrobe.filter(i => i.category === currentFilter);
+
+  if (items.length === 0) {
+    grid.innerHTML = `<div class="empty-wardrobe">
+      <div class="empty-icon">${currentFilter === 'all' ? '👔' : catEmoji[currentFilter] || '👕'}</div>
+      <h4>${currentFilter === 'all' ? 'Wardrobe is empty' : 'No ' + currentFilter + ' added yet'}</h4>
+      <p>Click "+ Add Clothing Item" above</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = items.map(item => `
+    <div class="cloth-card">
+      <div class="cloth-img" style="background:${item.color.hex}22">
+        <span>${catEmoji[item.category] || '👕'}</span>
+        <button class="cloth-delete" onclick="deleteItem(${item.id}, event)">✕</button>
+      </div>
+      <div class="cloth-info">
+        <div class="cloth-name">${item.name}</div>
+        <div class="cloth-meta">
+          <span class="cloth-color-dot" style="background:${item.color.hex};border:1px solid rgba(0,0,0,.1)"></span>
+          ${item.color.name} · ${item.occasion}
+        </div>
+        <div class="cloth-meta" style="margin-top:2px">${item.season}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function deleteItem(id, e) {
+  e.stopPropagation();
+  wardrobe = wardrobe.filter(i => i.id !== id);
+  localStorage.setItem('lugaai-wardrobe', JSON.stringify(wardrobe));
+  renderWardrobe();
+  updateStats();
+  showToast('Item removed');
+}
+
+// ─── STATS ───
+function updateStats() {
+  const el = document.getElementById('stat-items');
+  if (el) el.textContent = wardrobe.length;
+}
+
+// ─── STYLIST ───
+function selectOccasion(btn, occ) {
+  document.querySelectorAll('.occasion-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentOccasion = occ;
+}
+
+function selectWeather(btn, weather) {
+  document.querySelectorAll('.weather-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentWeather = weather;
+}
+
+async function generateOutfit() {
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true;
+
+  document.getElementById('stylist-empty').style.display = 'none';
+  document.getElementById('outfit-result').classList.remove('show');
+  document.getElementById('loading-state').classList.add('show');
+
+  const wardrobeDesc = wardrobe.length > 0
+    ? wardrobe.map(i => `${i.name} (${i.category}, ${i.color.name}, ${i.occasion}, ${i.season})`).join('; ')
+    : 'No items in wardrobe yet';
+
+  const profileDesc = profile.height
+    ? `Height: ${profile.height}cm, Weight: ${profile.weight}kg, Body: ${profile.body}, Shirt: ${profile.shirt}`
+    : 'No profile set';
+
+  const vibe = document.getElementById('vibe-input').value;
+  const stylePref = document.getElementById('style-pref').value;
+
+  const prompt = `You are LugaAI, a personal stylist for young Nepali people. 
+
+User wardrobe: ${wardrobeDesc}
+User profile: ${profileDesc}
+Occasion: ${currentOccasion}
+Weather: ${currentWeather}
+Style preference: ${stylePref}
+Extra notes: ${vibe || 'none'}
+
+Give a short, practical outfit recommendation. Be specific about which items to wear from their wardrobe (or suggest generic pieces if wardrobe is empty). Also mention 1-2 styling tips specific to Nepali context (weather, culture, places).
+
+Format your response as JSON with these exact fields:
+{
+  "outfitName": "short catchy name for this outfit",
+  "items": ["item1", "item2", "item3"],
+  "advice": "2-3 sentence styling advice, specific and practical",
+  "confidence": "High/Medium",
+  "reason": "one sentence why this works for the occasion"
+}
+
+Return ONLY the JSON, nothing else.`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content[0].text;
+    const clean = text.replace(/```json|```/g, '').trim();
+    const result = JSON.parse(clean);
+
+    renderOutfit(result);
+  } catch (err) {
+    // Fallback if API fails
+    renderOutfit({
+      outfitName: currentOccasion + ' Look',
+      items: wardrobe.length > 0
+        ? wardrobe.slice(0,3).map(i => i.name)
+        : ['White shirt', 'Dark trousers', 'Clean sneakers'],
+      advice: `For ${currentOccasion} in ${currentWeather} weather, keep it clean and comfortable. Layer smartly for Kathmandu's unpredictable weather.`,
+      confidence: 'Medium',
+      reason: `Works well for ${currentOccasion} in current conditions.`
+    });
+  }
+
+  document.getElementById('loading-state').classList.remove('show');
+  btn.disabled = false;
+}
+
+function renderOutfit(result) {
+  const card = document.getElementById('outfit-card');
+  card.innerHTML = `
+    <h4>${result.outfitName}</h4>
+    <div class="outfit-items">
+      ${result.items.map(item => `<span class="outfit-item-tag">✓ ${item}</span>`).join('')}
+    </div>
+    <div class="outfit-advice">${result.advice}</div>
+    <div class="score-row">
+      <span class="score-chip good">✓ ${result.confidence} confidence</span>
+      <span class="score-chip warn">★ ${result.reason}</span>
+    </div>
+  `;
+
+  // Brand suggestions — pick 2 relevant products
+  const picks = products.filter(p => p.aiPick).slice(0, 2);
+  const brandDiv = document.getElementById('brand-suggestions');
+  brandDiv.innerHTML = picks.map(p => `
+    <div class="outfit-card" style="display:flex;align-items:center;gap:1rem;padding:1rem;margin-bottom:.8rem;">
+      <div style="font-size:2rem;width:50px;text-align:center;">${p.emoji}</div>
+      <div style="flex:1">
+        <div style="font-size:.85rem;font-weight:600">${p.name}</div>
+        <div style="font-size:.75rem;color:var(--muted)">${p.sub}</div>
+        <div style="font-size:.9rem;font-weight:700;margin-top:.3rem">Rs ${p.price.toLocaleString()}</div>
+      </div>
+      <button onclick="addToCart('${p.name}')" style="padding:.5rem 1rem;background:var(--black);color:white;border:none;border-radius:8px;font-size:.75rem;font-weight:600;cursor:pointer;">Add</button>
+    </div>
+  `).join('');
+
+  document.getElementById('outfit-result').classList.add('show');
+}
+
+// ─── SHOP ───
+function renderShop() {
+  const grid = document.getElementById('products-grid');
+  const items = shopFilter === 'all'
+    ? products
+    : shopFilter === 'ai'
+    ? products.filter(p => p.aiPick)
+    : products.filter(p => p.cat === shopFilter);
+
+  grid.innerHTML = items.map(p => `
+    <div class="product-card">
+      <div class="product-img">
+        <span>${p.emoji}</span>
+        ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ''}
+        ${p.aiPick ? `<span class="ai-badge">✦ AI Pick</span>` : ''}
+      </div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-sub">${p.sub}</div>
+        <div class="product-price">
+          <span class="original">Rs ${p.original.toLocaleString()}</span>
+          Rs ${p.price.toLocaleString()}
+        </div>
+        <button class="add-to-cart" onclick="addToCart('${p.name}')">Add to Cart</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterShop(cat, btn) {
+  shopFilter = cat;
+  document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderShop();
+}
+
+function addToCart(name) {
+  showToast(`${name} added to cart ✓`);
+}
+
+// ─── TOAST ───
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ─── INIT ───
+loadProfile();
+updateStats();
+renderShop();
+</script>
+</body>
+</html>
